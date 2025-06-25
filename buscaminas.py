@@ -10,34 +10,26 @@ VACIO = " "  # simbolo vacio inicial
 # Tipo de alias para el estado del juego
 EstadoJuego = dict[str, Any]
 
+#!########################################################################################################################################
+#!##### NOTA: En el VSCode instalense la extensión Colorful Comments. Es para visualizar mejor, los comentarios que les dejé.########### <-------------------------- 
+#!########################################################################################################################################
+
+#* Calidad de código: Bien.
+
 def existe_archivo(ruta_directorio: str, nombre_archivo:str) -> bool:
     """Chequea si existe el archivo en la ruta dada"""
     return os.path.exists(os.path.join(ruta_directorio, nombre_archivo))
-estado3={'filas': 4, 'columnas': 4, 'minas': 2, 'juego_terminado': False, 'tablero': [[-1, 1, 0, 0], [1, 1, 0, 0], [1, 1, 1, 0], [1, -1, 1, 0]], 'tablero_visible': [[' ', ' ', ' ', ' '], [' ', ' ', ' ', ' '], [' ', ' ', ' ', ' '], [' ', ' ', ' ', ' ']]}
-
-def es_matriz(matriz: list[list[int]]) -> bool:
-    """Esta funcion chequea si la lista de listas es una matriz"""
-    if len(matriz) == 0:
-        return False
-    if len(matriz[0]) == 0:
-        return False
-    i :int= 0 
-    while i < len(matriz) - 1:
-        if len(matriz[i]) != len(matriz[i+1]):
-            return False
-        i += 1 
-    return True
-#Funcion que chequea la validez de una matriz
     
-def colocar_minas(filas:int, columnas:int, minas:int) -> list[list[int]]:
+def colocar_minas(filas:int, columnas:int, minas:int) -> list[list[int]]: #^ Bien. Muy lindo algoritmo.
     """Esta funcion pone minas de manera aleatoria en un campo de dimension filas*columnas"""
     res:list[list[int]] = []
-    for f in range(filas):
-        fila:list[int] = []
+    for f in range(filas):  # * Con estos for anidados ya estan asegurandose de que res va tener la dimensiones válidas de una matriz, además el requiere dice que
+        fila:list[int] = [] # * fila y columnas, son numeros positivos.
         for c in range(columnas):
             fila.append(0)
         res.append(fila)
         #Esta primera parte crea una matriz con todos los valores iguales a 0 para despues colocar minas
+
 
     minas_colocadas:int = 0
     while minas_colocadas < minas:
@@ -46,19 +38,18 @@ def colocar_minas(filas:int, columnas:int, minas:int) -> list[list[int]]:
         if res[f][c] != -1:
             res[f][c] = -1
             minas_colocadas += 1
+    return res
         #Esta segunda parte elije valores al azar de la matriz para transformar en minas (-1), creando un contador (minas_colocadas) que termina cuando es igual a la cantidad de minas pedidas
-    if es_matriz(res) == True:
-        return res
     #Esta funcion se encarga de crear la base del campo minado para luego completarlo con el resto de las funciones
 
 
-def cuenta(tablero: list[list[int]],fila: int, columna: int) -> int:
+def cuenta_numeros_adyacentes(tablero: list[list[int]],fila: int, columna: int) -> int: 
     """Esta funcion recorre las posiciones adyacentes de un cierto tablero[f][c] para calcular la cantidad de bombas adyacentes,
     empieza en fila-1, termina en fila +1 (fila+2 no es inclusivo), esto debido a que tenemos que buscar las posiciones horizontales
     y diagonales, incluyendo la fila anterior y la fila siguiente, y luego analogamente con las columnas
     si da menos que 0 entonces no es una posicion valida y da error,
     sif==largofilas o c==largocolumnas en algunas situaciones daba fuera de rango """
-    
+    #^ el nombre cuenta parece muy generico.
     contador : int = 0
     largofilas : int =len(tablero)
     largocolumnas : int=len(tablero[0])
@@ -72,12 +63,12 @@ def cuenta(tablero: list[list[int]],fila: int, columna: int) -> int:
     return contador
 
 def calcular_numeros(tablero: list[list[int]]) -> None:
-    """Esta funcion utilisa cuenta() para reemplazar una casilla por la cantidad de bombas adyacentes"""
-    for filas in range(len(tablero)):
-        columnas:list[int]=tablero[filas]
-        for columna in range(len(columnas)):
-            if columnas[columna]==0:
-                columnas[columna]=cuenta(tablero,filas,columna)
+    """Esta funcion utilisa cuenta_numeros_ayacentes() para reemplazar una casilla por la cantidad de bombas adyacentes"""
+    for fila in range(len(tablero)): #! Los nombres de algunos parámetros confunden un poco. filas lo usan como indice.
+        fila_guardada:list[int]=tablero[fila] #! columnas en realidad es una fila
+        for columna in range(len(fila_guardada)):
+            if fila_guardada[columna]==0:
+                fila_guardada[columna]=cuenta_numeros_adyacentes(tablero,fila,columna)
 
 #Creamos esta función como auxiliar para crear_juego. Entendiendo que es necesaria para cumplir su cuarto asegura.
 def generar_tablero_visible(filas: int, columnas: int) -> list[list[str]]:
@@ -90,7 +81,7 @@ def generar_tablero_visible(filas: int, columnas: int) -> list[list[str]]:
         res.append(fila)
     return res
 
-def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
+def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego: #^ Bien.
     """Crea un diccionario que contiene la informacion relevante de una partida a base de una cantidad de filas, columnas y minas"""
     estado:EstadoJuego={}
     estado["filas"]=filas
@@ -115,12 +106,12 @@ def obtener_estado_tablero_visible(estado: EstadoJuego) -> list[list[str]]:
     return res
 
 
-def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
+def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None: #! Corregir. No pasa 2 de los 11 tests de la catedra. 
     """Esta funcion marca una celda si es un vacio con una bandera, y si es una bandera las "saca" y pone un vacio, siempre y cuando no sea un juego terminado"""
     if estado["juego_terminado"] == False:
         if estado["tablero_visible"][fila][columna] == VACIO:
             estado["tablero_visible"][fila][columna] = BANDERA
-        elif estado["tablero_visible"][fila][columna]:
+        elif estado["tablero_visible"][fila][columna] == BANDERA:
             estado["tablero_visible"][fila][columna] = VACIO
 
 
@@ -140,7 +131,7 @@ def todas_las_celdas_seguras_descubiertas(tablero: list[list[int]], tablero_visi
 
 
 def auxiliar_creadora_de_caminos(tablero: list[list[int]],tablero_visible: list[list[str]], fila: int, columna: int) -> list[tuple[int,int]]:
-    """Esta funcion funciona analogamente a cuenta(), pero con la intencion de descubrir todas las celdas adyacentes a una celda descubierta de valor 0,
+    """Esta funcion funciona analogamente a cuenta_numeros_adyacentes(), pero con la intencion de descubrir todas las celdas adyacentes a una celda descubierta de valor 0,
     para esto agrega a una lista las coordenadas como tuplas, con la intencion de descubirlas con otra funcion"""
     res:list[tuple[int,int]]=[]
     largofilas : int =len(tablero)
@@ -161,15 +152,13 @@ def descubrir_caminos(coordenadas:list[tuple],estado:EstadoJuego) -> None:
     for i in range(len(coordenadas)):
         descubrir_celda(estado,coordenadas[i][0],coordenadas[i][1])
 
-def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
+def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None: #! Corregir. No pasa 2 de los 10 casos de tests de la catedra. Hay un asegura que no interpretaron  bien.
     """Esta funcion descubre la celda relativa a la fila-columna dada, y utiliza descubrir_caminos() para encontrar todas las celdas que deban ser descubiertas al descubir un,
     para esto utiliza recursion entre descubrir_celda(),descubir_caminos() y uxiliar_creadora_de_caminos() ya que cada 0 descubierto implica el descubirmiento de todos sus adyacentes"""
-    if estado["juego_terminado"]:
+    if estado["juego_terminado"]==True: #^ Sobre estos return podemos charlar un poco en el coloquio.
         return
     tablero :list[list[int]]= estado["tablero"]
     tablero_visible :list[list[int]] = estado["tablero_visible"]
-    if tablero_visible[fila][columna] != " ": #no hace nada si ya está descubierta
-        return
     if tablero[fila][columna] == -1:
         tablero_visible[fila][columna] = BOMBA
         estado["juego_terminado"] = True
@@ -178,7 +167,7 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     else:
         tablero_visible[fila][columna]= "0"
         descubrir_caminos(auxiliar_creadora_de_caminos(tablero,tablero_visible,fila,columna),estado)
-    if not estado["juego_terminado"]:
+    if not estado["juego_terminado"] == True:
         estado["juego_terminado"] = todas_las_celdas_seguras_descubiertas(tablero, tablero_visible)
     
 def verificar_victoria(estado: EstadoJuego) -> bool:
@@ -194,17 +183,15 @@ def reiniciar_juego(estado: EstadoJuego) -> None:
     estado["juego_terminado"]=False
     tablero:list[list[int]]=colocar_minas(filas,columnas,minas)
     calcular_numeros(tablero)
-    while True:
-        if tableropre==tablero:
-            tablero:list[list[int]]=colocar_minas(filas,columnas,minas)
-            calcular_numeros(tablero)
-        else:
-            estado["tablero"]=tablero
-            break
+    while tableropre==tablero:
+        #! Observación: el while y la guarda del if se pueden combinar, para lograr un codigo más sencillo, y sin necesidad de hacer un break.
+        tablero:list[list[int]]=colocar_minas(filas,columnas,minas)
+        calcular_numeros(tablero)
+    estado["tablero"]=tablero
     estado["tablero_visible"]= generar_tablero_visible(filas,columnas)
 
 
-def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
+def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None: #^ Bien.
     """Guarda el estado del juego en dos archivos de texto: tablero.txt y tablero_visible.txt."""
     ruta_archivo_tablero = ruta_directorio + "/tablero.txt"
     ruta_archivo_tablero_visible = ruta_directorio + "/tablero_visible.txt"
@@ -231,7 +218,7 @@ def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
     for fila in tablero_visible:
         columnas_cantidad = 0
         for celda in fila:
-            if celda == ' ':
+            if celda == VACIO: #^ si bien VACIO y " ", son sinonimos, para mayor legibilidad del codigo usen VACIO.
                 archivo2.write('?')
             elif celda == BANDERA:
                 archivo2.write('*')
@@ -267,52 +254,50 @@ def cantidad_de_minas(texto:list[str])-> int:
 
 
 def transformar_en_tablero(texto:list[str]) -> list[list[int]]:
-    "Funcion que toma el texto de talbero.txt y lo transforma de nuevo en una matriz para cargar_juego"
+    "Funcion que toma el texto de tablero.txt y lo transforma de nuevo en una matriz para cargar_juego"
     tablero : list[list[int]] = []
     for linea in texto:
         fila = []
-        num = ""
+        numero = ""
         for c in linea:
             if c == ',' or c == '\n':
-                if num:
-                    fila.append(int(num))
-                    num = ""
+                if not numero == "": #! Esto no esta permitido en el TP, por más que python lo acepte.
+                    fila.append(int(numero))
+                    numero = ""
             else:
-                num += c
-        if num:
-            fila.append(int(num))
+                numero += c
+        if not numero == "": #! Esto no esta permitido en el TP, por más que python lo acepte.
+            fila.append(int(numero))
         tablero.append(fila)
-    return tablero
+    return tablero #* El algoritmo esta bueno, pero ojo que el enunciado del TP es claro respecto del uso de técnicas no vistas en clase.
 
 def transformar_en_tablero_visible(texto: list[str]) -> list[list[object]]:
     """Transforma el texto de tablero_visible.txt en una matriz."""
     tablero = []
     for linea in texto:
         fila = []
-        num = ""
+        numero = ""
         for c in linea:
             if c in ['\n', ',']:
-                if num:
-                    if num == "?":
+                if not numero == "":
+                    if numero == "?":
                         fila.append(" ")
-                    elif num == "*":
+                    elif numero == "*":
                         fila.append(BANDERA)
                     else:
-                        fila.append(num)  
-                    num = ""
+                        fila.append(numero)  
+                    numero = ""
             else:
-                num += c
-        if num:
-            if num == "?":
+                numero += c
+        if not numero == "":
+            if numero == "?":
                 fila.append(" ")
-            elif num == "*":
+            elif numero == "*":
                 fila.append(BANDERA)
             else:
-                fila.append(num)  
+                fila.append(numero)  
         tablero.append(fila)
     return tablero
-
-
 
 def archivo_valido(ruta_directorio: str) -> bool:
     """Funcion que asegura que los archivos dados a cargar en cargar_juego() cumplan condiciones necesarias para poder ser tableros"""
@@ -327,41 +312,50 @@ def archivo_valido(ruta_directorio: str) -> bool:
     tablero_visible_texto = archivo2.readlines()
     archivo1.close()
     archivo2.close()
-
-    #Valida cantidad de comas en cada fila de tablero.txt
-    comas = 0
+    for linea in tablero_texto:
+        for caracter in linea:
+            if caracter not in ['1','2','3','4','5','6','7','8','0','-',',','\n']:
+                return False
+    
+    
+    #Valida cantidad de comas en cada fila de tablero.txt #^ Que es VALIDAR cantidad de comas en cada fila de tablero.txt???
+    comas_primera_fila = 0
     for i in range(len(tablero_texto)):
         comas_por_fila = 0
         for j in tablero_texto[i]:
             if j == ',':
-                if i == 0:
-                    comas += 1
+                if i == 0: #^ Con esto cuentan la cantidad de comas de las primera fila, y queda seteado para luego comparar con el resto de filas
+                    comas_primera_fila += 1
                 comas_por_fila += 1
-        if not comas == comas_por_fila:
-            return False
+        if not comas_primera_fila == comas_por_fila:
+            return False #^ El algoritmo esta bueno, pero el comentario que pusieron, no aclaró mucho la lectura del código. Quizas si llamaban a comas,
+                         #^ comasPrimeraFila, se entendia mejor. Igual muy bien cómo lo pensaron!
 
-    #Valida coherencia de tablero (cuenta vs número en cada celda)
+    #Valida coherencia de tablero (cuenta vs número en cada celda) #^ Valida que en la posiciones que no hay bombas, los numeros esten bien calculados. Bien.
     tablero_matriz = transformar_en_tablero(tablero_texto)
     for i in range(len(tablero_matriz)):
         for j in range(len(tablero_matriz[i])):
             if tablero_matriz[i][j] != -1:
-                if cuenta(tablero_matriz, i, j) != tablero_matriz[i][j]:
+                if cuenta_numeros_adyacentes(tablero_matriz, i, j) != tablero_matriz[i][j]:
                     return False
 
-    #Valida cantidad de comas en tablero_visible.txt
-    comas = 0
+    #Valida cantidad de comas en tablero_visible.txt #* Bien.
+    comas_primera_fila = 0
     for i in range(len(tablero_visible_texto)):
         comas_por_fila = 0
         for j in tablero_visible_texto[i]:
             if j == ',':
                 if i == 0:
-                    comas += 1
+                    comas_primera_fila += 1
                 comas_por_fila += 1
-        if not comas == comas_por_fila:
+        if not comas_primera_fila == comas_por_fila:
             return False
 
-    #Valida que haya al menos una mina
+    #Valida que haya al menos una mina #* Bien.
     if cantidad_de_minas(tablero_texto) < 1:
+        return False
+    
+    if cantidad_de_minas(tablero_texto) >= (len(tablero_matriz) * len(tablero_matriz[0])):
         return False
 
     #Valida tablero_visible: debe contener solo int válidos o VACIO o BANDERA
@@ -369,16 +363,12 @@ def archivo_valido(ruta_directorio: str) -> bool:
     for i in range(len(tablero_matriz_visible)):
         for j in range(len(tablero_matriz_visible[i])):
             celda = tablero_matriz_visible[i][j]
-
             if celda in ['0','1','2','3','4','5','6','7','8']:
                 if int(celda) != tablero_matriz[i][j]:
-                    print(f"Valor no coincide en ({i},{j}): visible={celda}, tablero={tablero_matriz[i][j]}")
                     return False
             elif celda not in [' ', BANDERA]:
-                print(f"Valor inválido en visible[{i}][{j}]: {celda}")
                 return False
     return True
-
 
 def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
     """Funcion que busca en un directorio dado tablero.txt y tablero_visible.txt, mediante archivo_valido() se asegura que deba cargarlos y luego
