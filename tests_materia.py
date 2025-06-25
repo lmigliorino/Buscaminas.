@@ -888,7 +888,43 @@ class obtener_estado_tableroTest(unittest.TestCase): #! Hay un test que no cumpl
             [VACIO, VACIO]
         ])
         self.assertFalse(estado['juego_terminado'])
-    
+    def test_confirma_que_es_copia(self):
+        estado: EstadoJuego = {
+            'filas': 2,
+            'columnas': 2,
+            'minas': 1,
+            'tablero': [
+                [-1, 1],
+                [ 1, 1]
+            ],
+            'tablero_visible': [
+                [VACIO, "1"],
+                [VACIO, VACIO]
+            ],
+            'juego_terminado': False
+        }
+        copia=obtener_estado_tablero_visible(estado)
+        copia=[[VACIO, VACIO],
+                [VACIO, VACIO]]
+        self.assertNotEqual(estado['tablero_visible'],copia)
+        self.assertEqual(obtener_estado_tablero_visible(estado), [
+            [VACIO, "1"],
+            [VACIO, VACIO]
+        ])
+         # Testeamos que nada se modificó
+        self.assertEqual(estado['filas'], 2)
+        self.assertEqual(estado['columnas'], 2)
+        self.assertEqual(estado['minas'], 1)
+        self.assertEqual(estado['tablero'], [
+            [-1, 1],
+            [ 1, 1]
+        ])
+        self.assertEqual(estado['tablero_visible'], [
+            [VACIO, "1"],
+            [VACIO, VACIO]
+        ])
+        self.assertFalse(estado['juego_terminado'])
+
     
 
 
